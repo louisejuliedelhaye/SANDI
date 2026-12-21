@@ -17,6 +17,8 @@ import os
 import sys
 from tkinter import filedialog
 from PIL import Image
+import random
+import re
 
 ###############################################################################
 # Import local packages
@@ -344,6 +346,11 @@ def generate_batch_vignettes(app_instance, sample_type, stats, i, vignette_folde
             cv2.imwrite(vignette_path, vignette_with_scale)
         except Exception as e:
             app_instance.log_message('error', f"Error saving vignette at {vignette_path}: {e}")
+
+        try:
+            create_particle_montage(vignette_folder_path, pixelsize, n_particles=100, canvas_width=8000, canvas_height=4000, overall_scale=1.0, montage_name="particle_montage.png")
+        except Exception as e:
+            app_instance.log_message('error', f"Error saving vignette at {vignette_path}: {e}")
         
     app_instance.log_message('success', 'Vignettes successfully saved')
 
@@ -432,3 +439,225 @@ def add_scale_bar_batch(image, scale_length_pixels, sample_type, pixelsize):
         image_with_scale = cv2.putText(image_with_scale, scale_text, text_position, font, font_scale, text_color, font_thickness, cv2.LINE_AA)
     
         return image_with_scale
+    
+def create_particle_montage(
+        vignette_folder_path,
+        pixelsize,
+        n_particles=50,
+        canvas_width=4000,
+        canvas_height=4000,
+        overall_scale=1.0,
+        montage_name="particle_montage.png"
+):
+    """
+    Create a montage of randomly selected particle vignettes.
+
+    Parameters
+    ----------
+    vignette_folder_path : str
+        Folder containing vignette PNGs.
+
+    pixelsize : float
+        Pixel size in µm/pixel.
+
+    n_particles : int
+        Number of random particles to include.
+
+    canvas_width : int
+        Width of montage canvas.
+
+    canvas_height : int
+        Height of montage canvas.
+
+    overall_scale : float
+        Global scaling factor applied to all particles.
+
+    montage_name : str
+        Output filename.
+    """
+
+    # ------------------------------------------------------------------
+    # Find particle vignette files
+    # ------------------------------------------------------------------
+    vignette_files = [
+        os.path.join(vignette_folder_path, f)
+        for f in os.listdir(vignette_folder_path)
+        if "_particle_" in f and f.lower().endswith(".png")
+    ]
+
+    if not vignette_files:
+        raise ValueError("No particle vignette files found.")
+
+    selected_files = random.sample(
+        vignette_files,
+        min(n_particles, len(vignette_files))
+    )
+
+    # ------------------------------------------------------------------
+    # Create black canvas
+    # ------------------------------------------------------------------
+    montage = np.zeros(
+        (canvas_height, canvas_width, 3),
+        dtype=np.uint8
+    )
+
+    occupied_boxes = []
+
+    # ------------------------------------------------------------------
+    # Helper function for overlap checking
+    # ------------------------------------------------------------------
+    def overlaps(box):
+        x1, y1, x2, y2 = box
+
+        for ox1, oy1, ox2, oy2 in occupied_boxes:
+            if not (
+                x2 < ox1 or
+                x1 > ox2 or
+                y2 < oy1 or
+                y1 > oy2
+            ):
+                return True
+        return False
+
+    # ------------------------------------------------------------------
+    # Place particles
+    # ------------------------------------------------------------------
+    for file in selected_files:
+
+        particle = cv2.imread(file)
+
+        if particle is None:
+            continue
+
+        # Remove black borders
+        gray = cv2.cvtColor(particle, cv2.COLOR_BGR2GRAY)
+
+        coords = cv2.findNonZero(gray)
+
+        if coords is None:
+            continue
+
+        x, y, w, h = cv2.boundingRect(coords)
+
+        particle = particle[y:y+h, x:x+w]
+
+        # Apply global scale
+        if overall_scale != 1:
+            particle = cv2.resize(
+                particle,
+                None,
+                fx=overall_scale,
+                fy=overall_scale,
+                interpolation=cv2.INTER_CUBIC
+            )
+
+        ph, pw = particle.shape[:2]
+
+        if ph >= canvas_height or pw >= canvas_width:
+            continue
+
+        placed = False
+
+        for _ in range(2000):
+
+            px = random.randint(0, canvas_width - pw)
+            py = random.randint(0, canvas_height - ph)
+
+            candidate = (
+                px,
+                py,
+                px + pw,
+                py + ph
+            )
+
+            if not overlaps(candidate):
+
+                mask = np.any(particle > 0, axis=2)
+
+                roi = montage[py:py+ph, px:px+pw]
+
+                roi[mask] = particle[mask]
+
+                occupied_boxes.append(candidate)
+                
+                # --------------------------------------------------
+                # Write filename
+                # --------------------------------------------------
+                basename = os.path.basename(file)
+                
+                match = re.search(r"_particle_(\d+)", basename)
+                particle_number = match.group(1) if match else "?"
+                
+                label = f"{basename}"
+                
+                text_x = px
+                text_y = max(py - 10, 25)
+                
+                cv2.putText(
+                    montage,
+                    label,
+                    (text_x, text_y),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 255, 0),  # lime
+                    2,
+                    cv2.LINE_AA
+                )
+                
+                placed = True
+                break
+
+        if not placed:
+            print(f"Could not place: {os.path.basename(file)}")
+
+    # ------------------------------------------------------------------
+    # Global scale bar
+    # ------------------------------------------------------------------
+    scale_bar_um = 500
+
+    scale_bar_pixels = int(scale_bar_um / pixelsize * overall_scale)
+
+    margin = 100
+
+    y = canvas_height - margin
+    x1 = canvas_width - margin - scale_bar_pixels
+    x2 = canvas_width - margin
+
+    cv2.rectangle(
+        montage,
+        (x1, y),
+        (x2, y - 12),
+        (255, 255, 255),
+        -1
+    )
+
+    cv2.putText(
+        montage,
+        f"{scale_bar_um} um",
+        (x1, y - 25),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1.2,
+        (255, 255, 255),
+        2,
+        cv2.LINE_AA
+    )
+
+    # ------------------------------------------------------------------
+    # Save as 300 dpi PNG
+    # ------------------------------------------------------------------
+    output_path = os.path.join(
+        vignette_folder_path,
+        montage_name
+    )
+
+    montage_rgb = cv2.cvtColor(
+        montage,
+        cv2.COLOR_BGR2RGB
+    )
+
+    Image.fromarray(montage_rgb).save(
+        output_path,
+        dpi=(300, 300)
+    )
+
+    return output_path
