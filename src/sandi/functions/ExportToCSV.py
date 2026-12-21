@@ -54,7 +54,7 @@ def save_particles_csv(stats, image_paths, app_instance):
             
             with open(file_path, 'w', newline='', encoding='utf-8') as csvfile:
                 
-                fieldnames = ["Particle Number","Pixel IDs","Area um2", "Area", "Equivalent Circular diameter (um)", "Centroid",
+                fieldnames = ["Particle Number","Pixel IDs","Area (um2)", "Area", "Equivalent Circular Diameter (um)", "Centroid",
                               "Max Intensity", "Min Intensity", "Mean Intensity", "Major Axis Length (um)", "Minor Axis Length (um)",
                               "Maximum Feret (um)", "Perimeter (um)", "Volume (ul)", "Euler Number", "Orientation", "Solidity", "Form Factor", "Aspect Ratio",
                               "Sphericity", "Roundness", "Extent", "2D Fractal Dimension", "3D Fractal Dimension", "Kurtosis", "Skewness",
@@ -67,8 +67,8 @@ def save_particles_csv(stats, image_paths, app_instance):
                         "Particle Number": i,
                         "Pixel IDs": prop.coords,
                         "Area": prop.area,
-                        "Area um2": prop.area_um2,
-                        "Equivalent Circular diameter (um)": prop.equivalent_diameter_um,
+                        "Area (um2)": prop.area_um2,
+                        "Equivalent Circular Diameter (um)": prop.equivalent_diameter_um,
                         "Centroid": prop.centroid,
                         "Max Intensity": prop.max_intensity_original,
                         "Min Intensity": prop.min_intensity_original,
@@ -232,7 +232,7 @@ def save_batch_particles_csv(stats, image_paths, app_instance, csv_file_path):
             
             with open(file_path, 'w', newline='', encoding='utf-8') as csvfile:
                 
-                fieldnames = ["Particle Number","Pixel IDs","Area um2", "Area", "Equivalent Circular diameter (um)", "Centroid", "Max Intensity", "Min Intensity", "Mean Intensity",
+                fieldnames = ["Particle Number","Pixel IDs","Area (um2)", "Area", "Equivalent Circular Diameter (um)", "Centroid", "Max Intensity", "Min Intensity", "Mean Intensity",
                               "Major Axis Length (um)", "Minor Axis Length (um)", "Maximum Feret (um)", "Perimeter (um)", "Volume (ul)", "Euler Number",  "Orientation", "Solidity",
                               "Form Factor", "Aspect Ratio", "Sphericity", "Roundness", "Extent", "2D Fractal Dimension", "3D Fractal Dimension","Mean Intensity", "Kurtosis", "Skewness",
                               "Mean RGB color", "Particle color"]
@@ -243,9 +243,9 @@ def save_batch_particles_csv(stats, image_paths, app_instance, csv_file_path):
                     particle_data = {
                         "Particle Number": i,
                         "Pixel IDs": prop.get("coords", "N/A"),
-                        "Area um2": prop.get("area_um2", "N/A"),
+                        "Area (um2)": prop.get("area_um2", "N/A"),
                         "Area": prop.get("area", "N/A"),
-                        "Equivalent Circular diameter (um)": prop.get("equivalent_diameter_um", "N/A"),
+                        "Equivalent Circular Diameter (um)": prop.get("equivalent_diameter_um", "N/A"),
                         "Centroid": prop.get("centroid", "N/A"),
                         "Max Intensity": prop.get("max_intensity", "N/A"),
                         "Min Intensity": prop.get("min_intensity", "N/A"),
@@ -320,11 +320,11 @@ def save_single_image_PSD_figure(csv_file_path, app_instance):
                 179.525, 211.852, 250, 297.302, 353.553, 420.448, 500, 594.604, 707.107, 840.896, 1000, 1189.207, 1414.214, 
                 1681.793, 2000, 2378.414, 2828.427, 3363.586, 4000, 4756.82
             ])
-            particle_sizes_all = final_df["Equivalent Circular diameter (um)"].dropna()
+            particle_sizes_all = final_df["Equivalent Circular Diameter (um)"].dropna()
             hist_counts, _ = np.histogram(particle_sizes_all, bins=bin_edges)
             hist_percentage = (hist_counts / hist_counts.sum()) * 100
             bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
-            number_of_particles = len(final_df['Equivalent Circular diameter (um)'])
+            number_of_particles = len(final_df['Equivalent Circular Diameter (um)'])
             
             # Plot
             sns.set_context("paper", font_scale=1.1)
@@ -364,7 +364,7 @@ def save_single_image_PSD_figure(csv_file_path, app_instance):
                      horizontalalignment='left',
                      color='black')
             
-            ax1.set_xlabel('Equivalent Circular diameter (µm)', fontsize=10)
+            ax1.set_xlabel('Equivalent Circular Diameter (µm)', fontsize=10)
             ax1.set_ylabel('Relative volume concentration (%)', fontsize=10)
             ax2.set_ylabel('Relative particle count (%)', fontsize=10, color='#E74C3C')
             
@@ -793,7 +793,7 @@ def save_gradistat_figure(csv_file_path, image_name):
 
     ax.set_xscale("log")
 
-    ax.fill_between(bin_midpoints, binned_percentages.values, color='steelblue', alpha=1, label="Equivalent Circular diameter")
+    ax.fill_between(bin_midpoints, binned_percentages.values, color='steelblue', alpha=1, label="Equivalent Circular Diameter")
     ax.plot(station_major.index, station_major.values, color='darkblue', linewidth=0.5, linestyle='-', label="Major axis")
     ax.plot(station_minor.index, station_minor.values, color='darkblue', linestyle='--', linewidth=0.3, label="Minor axis")
 

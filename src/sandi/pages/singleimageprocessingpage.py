@@ -2249,7 +2249,7 @@ class SingleImageProcessing:
             self.ax.grid(axis='both', which='both', linewidth=0.1)
             self.ax.set_xscale('log')  
             
-            self.expanded_ax.set_xlabel('Equivalent spherical diameter (µm)', color='white', fontsize=8, labelpad=2)        
+            self.expanded_ax.set_xlabel('Equivalent circular diameter (µm)', color='white', fontsize=8, labelpad=2)        
             self.expanded_ax.set_ylabel('Total volume (µL)', fontsize=8, labelpad=2, color="white")
             self.expanded_ax.grid(axis='both', which='both', linewidth=0.1)
             self.expanded_ax.set_xscale('log')

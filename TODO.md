@@ -2,7 +2,7 @@ This file lists all the improvements planned for future versions of the software
 - [ ] indicates changes not implemented yet
 - [x] indicates changes implemented in the online code, but not yet in the latest executable release.
 
-# To-do list for SANDI v0.1.9
+# To-do list for SANDI v0.1.10
 
 - [x] Update documentation (format & content)
 
@@ -10,13 +10,16 @@ This file lists all the improvements planned for future versions of the software
 - [ ] Make it possible to reset image enhancements without removing the image
       
 ## Layout
-- [ ] Improve layout of single image processing mode
+- [ ] Update shape figure
       
 ## Bug corrections
 - [ ] Correct error logged in the anaconda console when using SANDI: _tkinter.TclError: bad window path name ".!frame4.!canvas.!frame.!toplevel"
 - [ ] Vignette background image bug depending on whether image has been resampled or not (single image processing mode)
 
 ## Image processing options
+
+## Outputs
+- [ ] Update shape figure
 
 # To-do list - for future versions
 
@@ -35,6 +38,21 @@ This file lists all the improvements planned for future versions of the software
 - [ ] Add region merging option
 - [ ] Add option to choose the thresholding algorithm
 - [ ] Add option to convert video to images
+
+# Changes made for SANDI v0.1.9
+
+## Layout
+- [x] Improved layout of single image processing mode
+
+## Image processing options
+None
+
+## Particle measurements
+- [x] Calculated Skewness, Kurtosis and intensity metrics based on raw image instead of enhanced image
+- [x] Updated Equivalent Spherical Diameter to Equivalent Circular Diameter
+
+## Bug corrections
+None
 
 # Changes made for SANDI v0.1.8
 

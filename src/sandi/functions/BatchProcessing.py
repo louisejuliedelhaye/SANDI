@@ -759,7 +759,7 @@ def update_plot(app_instance):
     app_instance.ax.set_xscale('linear') 
     bars = app_instance.ax.bar(particle_sizes, percentage_data.values, width=np.diff(IMG.bin_edges), edgecolor='grey', color='lightgrey', linewidth=0.5)
     
-    app_instance.ax.set_xlabel('Equivalent spherical diameter (µm)', fontsize=9, labelpad=2, color='white') 
+    app_instance.ax.set_xlabel('Equivalent circular diameter (µm)', fontsize=9, labelpad=2, color='white') 
     app_instance.ax.set_ylabel('Relative volume concentration (%)', fontsize=9, labelpad=2, color='white')
     app_instance.ax.grid(axis='both', which='both', linewidth=0.1) 
     app_instance.ax.set_xlim(1,20000)
@@ -886,7 +886,7 @@ def save_PSD_figure(csv_file_path, df):
         179.525, 211.852, 250, 297.302, 353.553, 420.448, 500, 594.604, 707.107, 840.896, 1000, 1189.207, 1414.214, 
         1681.793, 2000, 2378.414, 2828.427, 3363.586, 4000, 4756.82
     ])
-    particle_sizes_all = final_df["Equivalent spherical diameter (um)"].dropna()
+    particle_sizes_all = final_df["Equivalent Circular Diameter (um)"].dropna()
     hist_counts, _ = np.histogram(particle_sizes_all, bins=bin_edges)
     hist_percentage = (hist_counts / hist_counts.sum()) * 100
     bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
@@ -929,7 +929,7 @@ def save_PSD_figure(csv_file_path, df):
              horizontalalignment='left',
              color='black')
     
-    ax1.set_xlabel('Equivalent spherical diameter (µm)', fontsize=10)
+    ax1.set_xlabel('Equivalent circular diameter (µm)', fontsize=10)
     ax1.set_ylabel('Relative volume concentration (%)', fontsize=10)
     ax2.set_ylabel('Relative particle count (%)', fontsize=10, color='#E74C3C')
     
